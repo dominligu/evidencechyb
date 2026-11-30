@@ -464,14 +464,6 @@ const secondaryActionButton: CSSProperties = {
   fontSize: 13,
 };
 
-const dangerActionButton: CSSProperties = {
-  ...actionButtonBase,
-  color: "#fff",
-  background: "linear-gradient(135deg, #be123c, #881337)",
-  borderColor: "rgba(136, 19, 55, .7)",
-  borderRadius: 999,
-  boxShadow: "0 8px 18px rgba(136, 19, 55, .25)",
-};
 
 const photoActionButton: CSSProperties = {
   ...primaryActionButton,
@@ -589,7 +581,6 @@ export default function App() {
     userRole === "superadmin" || vacationCalendarYear >= 2027;
   const [allUsers, setAllUsers] = useState<AdminUser[]>([]);
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
-  const [showBenefitForm, setShowBenefitForm] = useState(false);
   const [dochazkaBody, setDochazkaBody] = useState(0);
   const [selectedAdminEmployee, setSelectedAdminEmployee] = useState("");
   const [adminViewSnapshot, setAdminViewSnapshot] =
