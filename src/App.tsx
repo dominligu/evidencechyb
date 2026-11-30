@@ -528,6 +528,22 @@ export default function App() {
     () => Boolean(localStorage.getItem("personalNumber") && localStorage.getItem("pin"))
   );
   const [page, setPage] = useState<"dashboard" | "benefit" | "vacation">("dashboard");
+
+  const [openCards, setOpenCards] = useState<Record<string, boolean>>({
+    profile: true,
+    benefitAction: true,
+    errors: true,
+    attendance: true,
+    vacation: true,
+    benefits: true,
+    benefitsDetails: false, // detaily přínosů jsou ve výchozím stavu sbalené
+    bonus: true,
+    meetings: true,
+  });
+
+  const toggleCard = (key: string) =>
+    setOpenCards((prev) => ({ ...prev, [key]: !prev[key] }));
+
   const [errors, setErrors] = useState<ErrorEntry[]>([]);
   const [benefits, setBenefits] = useState<Benefit[]>([]);
   const [selectedPhoto, setSelectedPhoto] = useState<string | undefined>(undefined);
@@ -1925,107 +1941,7 @@ export default function App() {
       }}
     >
       <div style={{ maxWidth: 1600, margin: "0 auto" }}>
-        <div
-          className="dashboard-header"
-          style={{
-            background: "linear-gradient(135deg,#1e293b,#0f172a)",
-            color: "white",
-            padding: 30,
-            borderRadius: 24,
-            marginBottom: 30,
-            boxShadow: "0 30px 40px rgba(34, 161, 34, 0.72)",
-          }}
-        >
-          <div
-            className="dashboard-header-content"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 20,
-            }}
-          >
-            <div
-              className="dashboard-identity"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 15,
-              }}
-            >
-            <img
-  className="dashboard-logo"
-  src="/3.png"
-  alt="MDC"
-  style={{
-    width: 112,
-    height: 98,
-    objectFit: "contain",
-  }}
-/>
-
-              <div>
-                <h2
-                  className="dashboard-employee-name"
-                  style={{
-                    fontSize: 35,
-                    fontWeight: 700,
-                    margin: 0,
-                    color: "#ffffff",
-                  }}
-                >
-                  {employee.name}
-                </h2>
-
-                <p
-                  style={{
-                    color: "#cbd5e1",
-                    margin: "2px 0",
-                  }}
-                >
-                  {t("personalNumberLabel")} {employee.personalNumber}
-                </p>
-
-                <p
-                  style={{
-                    color: "#fcfdff",
-                    margin: "2px 0",
-                    fontSize: 18,
-                  }}
-                >
-                  {t("evidence")} • {currentMonth}
-                </p>
-              </div>
-            </div>
-
-            <div className="dashboard-header-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                style={secondaryActionButton}
-              >
-                {language === "cs" ? "🇬🇧 English" : "🇨🇿 Čeština"}
-              </button>
-              {adminViewSnapshot && (
-                <button
-                  type="button"
-                  onClick={returnToAdmin}
-                  style={{ ...primaryActionButton, borderRadius: 999 }}
-                >
-                  {t("returnToAdmin")}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={logout}
-                style={dangerActionButton}
-              >
-                {t("logout")}
-              </button>
-            </div>
-          </div>
-        </div>
+       
 
         {adminViewSnapshot && (
           <div
@@ -2222,499 +2138,871 @@ export default function App() {
           </div>
         )}
 
-        <div
+       <div
           className="dashboard-grid"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))",
-            gap: 35,
-            marginBottom: 45,
+            gridTemplateColumns: "1fr",
+            gap: 18,
+            marginBottom: 32,
           }}
         >
-          {!isBrigadnik && (
-          <div className="dashboard-card dashboard-profile-card" style={card}>
-            <div style={label}>👤 MŮJ PROFIL</div>
-            <div
-              style={{
-                fontSize: 16,
-                lineHeight: 1.8,
-                color: "#334155",
-              }}
-            >
-              <div>
-                <strong>Směna:</strong> {employee.shift || "—"}
-              </div>
-              <div>
-                <strong>Pozice:</strong> {employee.position || "—"}
-              </div>
-              {employee.manager && (
-                <div>
-                  <strong>Vedoucí:</strong> {employee.manager}
-                </div>
-              )}
-            </div>
-          </div>
-          )}
-
-          {!adminViewSnapshot &&
-            normalizeRole(employee?.position) !== "brigadnik" &&
-            normalizeRole(employee?.role) !== "brigadnik" &&
-            normalizeRole(userRole) !== "brigadnik" && (
-          <div className="dashboard-card dashboard-benefit-card" style={card}>
-            <div style={{ ...label, justifyContent: "center", textAlign: "center" }}>⭐ PŘÍNOS PRO SKLAD</div>
-            <div
-              style={{
-                color: "#22c55e",
-                fontWeight: "bold",
-                fontSize: 18,
-                marginBottom: 15,
-                textAlign: "center",
-              }}
-            >
-              Udělal jsi něco navíc?
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPage("benefit")}
-              style={{ ...primaryActionButton, width: "100%" }}
-            >
-              <span aria-hidden="true" style={{ fontSize: 17, lineHeight: 1 }}>＋</span>
-              Nahlásit přínos
-            </button>
-          </div>
-          )}
-
-          {!isBrigadnik && (
-          <div
-            className="dashboard-card dashboard-errors-card"
+           <div
+            className="dashboard-profile-card"
             style={{
-              ...card,
-              minHeight: 0,
-              padding: 0,
+              background: "#ffffff",
+              borderRadius: 20,
+              border: "1px solid #e2e8f0",
               overflow: "hidden",
-              justifyContent: "flex-start",
+              boxShadow: "0 4px 14px rgba(15, 23, 42, 0.05)",
             }}
           >
+            {/* Horní tmavá hlavička od kraje ke kraji */}
             <div
-              style={{
-                display: "flex",
-                flex: 1,
-                flexDirection: "column",
-                alignItems: "center",
-                padding: "16px 20px 14px",
+              onClick={() => toggleCard("profile")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  toggleCard("profile");
+                }
               }}
-            >
-              <div
-                style={{
-                  ...label,
-                  justifyContent: "center",
-                  marginBottom: 8,
-                  minHeight: 28,
-                  fontSize: 17,
-                }}
-              >
-                📊 EVIDOVANÉ CHYBY
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  placeItems: "center",
-                  width: 88,
-                  height: 88,
-                  margin: "2px 0 10px",
-                  border: "5px solid #d66565",
-                  borderRadius: "50%",
-                  background: "#fff7f7",
-                  boxShadow:
-                    "0 0 0 7px rgba(214, 101, 101, 0.12), 0 8px 18px rgba(214, 101, 101, 0.2)",
-                  color: "#bd5252",
-                  fontSize: 38,
-                  fontWeight: 700,
-                  lineHeight: 1,
-                }}
-              >
-                {currentMonthErrors.length}
-              </div>
-              <div
-                style={{
-                  color: "#111827",
-                  fontSize: 17,
-                  textAlign: "center",
-                }}
-              >
-                {language === "cs"
-                  ? "Počet evidovaných chyb"
-                  : "Number of recorded errors"}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 5,
-                  marginTop: 6,
-                  color: monthErrorDifference <= 0 ? "#35956b" : "#c24141",
-                  fontSize: 15,
-                  fontWeight: 600,
-                  textAlign: "center",
-                }}
-              >
-                <span aria-hidden="true">
-                  {monthErrorDifference < 0
-                    ? "↓"
-                    : monthErrorDifference > 0
-                      ? "↑"
-                      : "→"}
-                </span>
-                <span>
-                  {monthErrorDifference > 0
-                    ? `+${monthErrorDifference}`
-                    : monthErrorDifference}{" "}
-                  {language === "cs"
-                    ? "oproti minulému měsíci"
-                    : "compared with last month"}
-                </span>
-              </div>
-            </div>
-            <a
-              href="#error-history"
-              onClick={() => setSelectedHistoryMonth(currentMonthKey)}
+              aria-expanded={openCards.profile}
               style={{
+                background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+                padding: "16px 18px",
+                color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-                minHeight: 40,
-                borderTop: "1px solid #dbe1e8",
-                background: "#f1f4f8",
-                color: "#111827",
-                fontSize: 14,
-                fontWeight: 700,
-                textDecoration: "none",
+                justifyContent: "space-between",
+                gap: 12,
+                cursor: "pointer",
+                userSelect: "none",
               }}
             >
-              {language === "cs" ? "Zobrazit detaily" : "Show details"}
-              <span aria-hidden="true" style={{ fontSize: 17, lineHeight: 1 }}>
-                ⌄
-              </span>
-            </a>
-          </div>
-          )}
-
-          {!isBrigadnik && (
-          <div className="dashboard-card dashboard-attendance-card" style={card}>
-            <div style={{ ...label, justifyContent: "center" }}>⌚️ Docházka</div>
-            <div
-              style={{
-                fontSize: 30,
-                fontWeight: "bold",
-                color: "#8b5cf6",
-                textAlign: "center",
-              }}
-            >
-              {dochazkaBody}
-            </div>
-            <div
-              style={{
-                color: "#040505",
-                marginTop: 10,
-                textAlign: "center",
-              }}
-            >
-              Body docházky tento měsíc
-            </div>
-          </div>
-          )}
-
-          {vacationAvailable && !adminViewSnapshot && (
-            <div className="dashboard-card dashboard-vacation-card" style={{ ...card, minHeight: 0, height: "100%", padding: 20 }}>
-              <div style={{ ...label, justifyContent: "center", marginBottom: 8 }}>
-                🏖️ {t("vacationTitle")}
-              </div>
-              <div className="vacation-summary-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
-                {[
-                  { label: t("vacationUsed"), value: vacationBalance?.usedDays ?? 0 },
-                  { label: t("vacationPlanned"), value: vacationBalance?.plannedDays ?? 0 },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    style={{
-                      padding: "10px 8px",
-                      borderRadius: 12,
-                      background: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      textAlign: "center",
-                    }}
-                  >
-                    <div style={{ color: "#64748b", fontSize: 11, fontWeight: 700 }}>
-                      {item.label}
-                    </div>
-                    <div style={{ color: "#1e293b", fontSize: 18, fontWeight: 800, marginTop: 3 }}>
-                      {vacationBalanceLoading
-                        ? "—"
-                        : `${formatVacationDays(item.value, language)} ${language === "cs" ? "dní" : "days"}`}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {vacationBalanceLoading && (
-                <p style={{ color: "#64748b", textAlign: "center", margin: 0, fontSize: 13 }}>
-                  {t("vacationLoading")}
-                </p>
-              )}
-              {vacationBalanceError && (
-                <p role="alert" style={{ color: "#b91c1c", fontWeight: 650, margin: 0, fontSize: 13 }}>
-                  {vacationBalanceError}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setVacationFeedback(null);
-                  setVacationType("full");
-                  setPage("vacation");
-                }}
-                style={{ ...primaryActionButton, width: "100%", marginTop: 8 }}
-              >
-                <span aria-hidden="true" style={{ fontSize: 17, lineHeight: 1 }}>＋</span>
-                {t("vacationRequest")}
-              </button>
-              <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  aria-expanded={vacationRequestsModalOpen}
-                  onClick={() => {
-                    setVacationApprovalFeedback("");
-                    setVacationRequestsModalOpen(true);
-                  }}
+              <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
+                <img
+                  src="/3.png"
+                  alt="Tipa"
                   style={{
-                    ...secondaryActionButton,
-                    width: "100%",
-                    justifyContent: "space-between",
+                    width: 54,
+                    height: 54,
+                    borderRadius: 12,
+                    objectFit: "contain",
+                    background: "#000000",
+                    padding: 5,
+                    flexShrink: 0,
+                    border: "1px solid rgba(255, 255, 255, 0.12)",
                   }}
-                >
-                  <span>{t("vacationYourRequests")}</span>
+                />
+                <div style={{ minWidth: 0 }}>
                   <span
                     style={{
-                      minWidth: 24,
-                      padding: "2px 7px",
+                      display: "inline-block",
+                      background: "rgba(56, 189, 248, 0.18)",
+                      border: "1px solid rgba(56, 189, 248, 0.35)",
+                      color: "#38bdf8",
+                      fontSize: 11,
+                      fontWeight: 800,
+                      letterSpacing: "0.06em",
+                      padding: "2px 9px",
                       borderRadius: 999,
-                      background: "#e2e8f0",
-                      color: "#334155",
+                      marginBottom: 5,
                     }}
                   >
-                    {vacationRequests.length}
+                    E-SKLADNÍK • {currentMonth}
                   </span>
-                </button>
-                {userRole === "superadmin" && (
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-expanded={vacationRequestsModalOpen}
-                    onClick={() => {
-                      setVacationApprovalFeedback("");
-                      setVacationRequestsModalOpen(true);
-                    }}
+                  <div
                     style={{
-                      ...secondaryActionButton,
-                      width: "100%",
-                      justifyContent: "space-between",
-                      color: "#92400e",
-                      background: "#fffbeb",
-                      borderColor: "#fde68a",
+                      fontWeight: 800,
+                      fontSize: 19,
+                      lineHeight: 1.2,
+                      color: "#ffffff",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
-                    <span>{t("vacationPendingRequests")}</span>
-                    <span
-                      style={{
-                        minWidth: 24,
-                        padding: "2px 7px",
-                        borderRadius: 999,
-                        background: "#fef3c7",
-                        color: "#92400e",
-                      }}
-                    >
-                      {pendingVacationRequests.length}
-                    </span>
-                  </button>
-                )}
+                    {employee.name || "—"}
+                  </div>
+                  {employee.personalNumber && (
+                    <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 2 }}>
+                      {t("personalNumberLabel")} {employee.personalNumber}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
-          {!isBrigadnik && (
-          <div className="dashboard-card" style={card}>
-            <div style={{ ...label, justifyContent: "center" }}>⭐ Přínosy</div>
-            <div
-              className="dashboard-status-list"
-              style={{
-                marginTop: 15,
-                fontSize: 16,
-                fontWeight: 600,
-              }}
-            >
-              <div className="dashboard-status-row"><span>⏳ Čekající</span><strong>{approvedBenefits}</strong></div>
-              <div className="dashboard-status-row"><span>🔄 Zpracovávány</span><strong>{pendingBenefits}</strong></div>
-              <div className="dashboard-status-row"><span>✅ Schválené</span><strong>{rejectedBenefits}</strong></div>
-            </div>
-            {benefits.length > 0 && (
+
+              {/* Čistá kruhová/zaoblená šipka bez dvojitého rámečku */}
               <div
+                aria-hidden="true"
                 style={{
-                  display: "grid",
-                  gap: 10,
-                  maxHeight: 260,
-                  overflowY: "auto",
-                  marginTop: 14,
+                  background: "rgba(255, 255, 255, 0.1)",
+                  border: "1px solid rgba(255, 255, 255, 0.16)",
+                  color: "#ffffff",
+                  borderRadius: 12,
+                  width: 38,
+                  height: 38,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  transition: "transform 0.2s ease",
+                  transform: openCards.profile ? "rotate(180deg)" : "rotate(0deg)",
                 }}
               >
-                {benefits.map((benefit, index) => (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Rozbalovací tělo karty */}
+            {openCards.profile && (
+              <div
+                style={{
+                  padding: "16px 18px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12,
+                  fontSize: 15,
+                  color: "#334155",
+                }}
+              >
+                {!isBrigadnik && (
                   <div
-                    key={`${benefit.datum || "benefit"}-${index}`}
                     style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 4,
-                      padding: 10,
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
                       border: "1px solid #e2e8f0",
                       borderRadius: 12,
-                      background: "#f8fafc",
+                      overflow: "hidden",
+                      background: "#ffffff",
                     }}
                   >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ color: "#1e293b", fontWeight: 700 }}>
-                        {benefit.title || "Přínos"}
+                    <div style={{ padding: "10px 12px", borderRight: "1px solid #e2e8f0" }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>
+                        {language === "cs" ? "Směna:" : "Shift:"}
                       </div>
-                      {benefit.description && (
-                        <div
-                          style={{
-                            color: "#64748b",
-                            fontSize: 13,
-                            marginTop: 3,
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          {benefit.description}
-                        </div>
-                      )}
-                      {benefit.status && (
-                        <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>
-                          {benefit.status}
-                        </div>
-                      )}
+                      <div style={{ fontSize: 16, fontWeight: 600, color: "#334155", marginTop: 2 }}>
+                        {employee.shift || "—"}
+                      </div>
                     </div>
-                    {benefit.photo && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-                        {benefit.photo.split(",").map((rawUrl, idx) => {
-                          const url = rawUrl.trim();
-                          if (!url) return null;
-                          const photoId = getDrivePhotoId(url);
-                          const photoSrc = photoId
-                            ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(photoId)}&sz=w400`
-                            : url;
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => setSelectedPhoto(url)}
-                              aria-label={t("photoTitle")}
-                              title={t("photoTitle")}
-                              style={{
-                                flex: "0 0 auto",
-                                padding: 0,
-                                border: "1px solid #cbd5e1",
-                                borderRadius: 8,
-                                background: "white",
-                                overflow: "hidden",
-                                cursor: "pointer",
-                              }}
-                            >
-                              <img
-                                src={photoSrc}
-                                alt={t("benefitPhotoAlt")}
-                                loading="lazy"
-                                style={{
-                                  display: "block",
-                                  width: 50,
-                                  height: 40,
-                                  objectFit: "cover",
-                                }}
-                              />
-                            </button>
-                          );
-                        })}
+                    <div style={{ padding: "10px 12px" }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>
+                        {language === "cs" ? "Pozice:" : "Position:"}
+                      </div>
+                      <div style={{ fontSize: 16, fontWeight: 600, color: "#334155", marginTop: 2 }}>
+                        {employee.position || "—"}
+                      </div>
+                    </div>
+                    {employee.manager && (
+                      <div
+                        style={{
+                          gridColumn: "1 / -1",
+                          padding: "10px 12px",
+                          borderTop: "1px solid #e2e8f0",
+                          background: "#f8fafc",
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>
+                          {language === "cs" ? "Vedoucí:" : "Manager:"}
+                        </div>
+                        <div style={{ fontSize: 15, fontWeight: 600, color: "#334155", marginTop: 2 }}>
+                          {employee.manager}
+                        </div>
                       </div>
                     )}
                   </div>
-                ))}
+                )}
+
+                {adminViewSnapshot && (
+                  <button
+                    type="button"
+                    onClick={returnToAdmin}
+                    style={{ ...primaryActionButton, width: "100%", borderRadius: 999 }}
+                  >
+                    {t("returnToAdmin")}
+                  </button>
+                )}
+
+                <div style={{ display: "flex", gap: 10, marginTop: 2 }}>
+                  <button
+                    type="button"
+                    onClick={toggleLanguage}
+                    style={{
+                      ...secondaryActionButton,
+                      flex: 1,
+                      justifyContent: "center",
+                      borderRadius: 999,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {language === "cs" ? "🇬🇧 English" : "🇨🇿 Čeština"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    style={{
+                      ...secondaryActionButton,
+                      flex: 1,
+                      justifyContent: "center",
+                      borderRadius: 999,
+                      fontWeight: 700,
+                      color: "#ffffff",
+                      background: "#9f1239",
+                      borderColor: "#9f1239",
+                    }}
+                  >
+                    {t("logout")}
+                  </button>
+                </div>
               </div>
             )}
           </div>
+
+          {!adminViewSnapshot &&
+            normalizeRole(employee?.position) !== "brigadnik" &&
+            normalizeRole(employee?.role) !== "brigadnik" &&
+            normalizeRole(userRole) !== "brigadnik" && (
+             <div
+                className="dashboard-card dashboard-benefit-card"
+                style={{ ...card, minHeight: 0, justifyContent: "flex-start" }}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleCard("benefitAction")}
+                  aria-expanded={openCards.benefitAction}
+                  style={{
+                    ...label,
+                    width: "100%",
+                    justifyContent: "space-between",
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    marginBottom: openCards.benefitAction ? 12 : 0,
+                  }}
+                >
+                  <span>⭐ {language === "cs" ? "PŘÍNOS PRO SKLAD" : "WAREHOUSE BENEFIT"}</span>
+                  <span aria-hidden="true" style={{ fontSize: 18 }}>
+                    {openCards.benefitAction ? "▾" : "▸"}
+                  </span>
+                </button>
+
+                {openCards.benefitAction && (
+                  <>
+                    <div
+                      style={{
+                        color: "#22c55e",
+                        fontWeight: "bold",
+                        fontSize: 17,
+                        marginBottom: 12,
+                        textAlign: "center",
+                      }}
+                    >
+                      {language === "cs" ? "Udělal jsi něco navíc?" : "Did you do something extra?"}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPage("benefit")}
+                      style={{ ...primaryActionButton, width: "100%" }}
+                    >
+                      <span aria-hidden="true" style={{ fontSize: 17, lineHeight: 1 }}>＋</span>
+                      {language === "cs" ? "Nahlásit přínos" : "Report benefit"}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+          {!isBrigadnik && (
+            <div
+              className="dashboard-card dashboard-errors-card"
+              style={{
+                ...card,
+                minHeight: 0,
+                padding: 0,
+                overflow: "hidden",
+                justifyContent: "flex-start",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => toggleCard("errors")}
+                aria-expanded={openCards.errors}
+                style={{
+                  ...label,
+                  width: "100%",
+                  justifyContent: "space-between",
+                  background: "transparent",
+                  border: "none",
+                  padding: "16px 20px 10px",
+                  cursor: "pointer",
+                  marginBottom: 0,
+                  fontSize: 17,
+                }}
+              >
+                <span>📊 {language === "cs" ? "EVIDOVANÉ CHYBY" : "RECORDED ERRORS"}</span>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>
+                  {openCards.errors ? "▾" : "▸"}
+                </span>
+              </button>
+
+              {openCards.errors && (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      padding: "6px 20px 14px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "grid",
+                        placeItems: "center",
+                        width: 84,
+                        height: 84,
+                        margin: "4px 0 10px",
+                        border: "5px solid #d66565",
+                        borderRadius: "50%",
+                        background: "#fff7f7",
+                        boxShadow:
+                          "0 0 0 7px rgba(214, 101, 101, 0.12), 0 8px 18px rgba(214, 101, 101, 0.2)",
+                        color: "#bd5252",
+                        fontSize: 36,
+                        fontWeight: 700,
+                        lineHeight: 1,
+                      }}
+                    >
+                      {currentMonthErrors.length}
+                    </div>
+                    <div style={{ color: "#111827", fontSize: 16, textAlign: "center" }}>
+                      {language === "cs"
+                        ? "Počet evidovaných chyb"
+                        : "Number of recorded errors"}
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 5,
+                        marginTop: 6,
+                        color: monthErrorDifference <= 0 ? "#35956b" : "#c24141",
+                        fontSize: 14,
+                        fontWeight: 600,
+                        textAlign: "center",
+                      }}
+                    >
+                      <span aria-hidden="true">
+                        {monthErrorDifference < 0
+                          ? "↓"
+                          : monthErrorDifference > 0
+                            ? "↑"
+                            : "→"}
+                      </span>
+                      <span>
+                        {monthErrorDifference > 0
+                          ? `+${monthErrorDifference}`
+                          : monthErrorDifference}{" "}
+                        {language === "cs"
+                          ? "oproti minulému měsíci"
+                          : "compared with last month"}
+                      </span>
+                    </div>
+                  </div>
+                  <a
+                    href="#error-history"
+                    onClick={() => setSelectedHistoryMonth(currentMonthKey)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      minHeight: 40,
+                      borderTop: "1px solid #dbe1e8",
+                      background: "#f1f4f8",
+                      color: "#111827",
+                      fontSize: 14,
+                      fontWeight: 700,
+                      textDecoration: "none",
+                    }}
+                  >
+                    {language === "cs" ? "Zobrazit detaily" : "Show details"}
+                    <span aria-hidden="true" style={{ fontSize: 17, lineHeight: 1 }}>
+                      ⌄
+                    </span>
+                  </a>
+                </>
+              )}
+            </div>
+          )}
+
+          {!isBrigadnik && (
+            <div
+              className="dashboard-card dashboard-attendance-card"
+              style={{ ...card, minHeight: 0, justifyContent: "flex-start" }}
+            >
+              <button
+                type="button"
+                onClick={() => toggleCard("attendance")}
+                aria-expanded={openCards.attendance}
+                style={{
+                  ...label,
+                  width: "100%",
+                  justifyContent: "space-between",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  marginBottom: openCards.attendance ? 12 : 0,
+                }}
+              >
+                <span>⌚️ {language === "cs" ? "Docházka" : "Attendance"}</span>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>
+                  {openCards.attendance ? "▾" : "▸"}
+                </span>
+              </button>
+
+              {openCards.attendance && (
+                <>
+                  <div
+                    style={{
+                      fontSize: 30,
+                      fontWeight: "bold",
+                      color: "#8b5cf6",
+                      textAlign: "center",
+                    }}
+                  >
+                    {dochazkaBody}
+                  </div>
+                  <div
+                    style={{
+                      color: "#040505",
+                      marginTop: 8,
+                      textAlign: "center",
+                    }}
+                  >
+                    {language === "cs" ? "Body docházky tento měsíc" : "Attendance points this month"}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {vacationAvailable && !adminViewSnapshot && (
+            <div
+              className="dashboard-card dashboard-vacation-card"
+              style={{ ...card, minHeight: 0, padding: 20, justifyContent: "flex-start" }}
+            >
+              <button
+                type="button"
+                onClick={() => toggleCard("vacation")}
+                aria-expanded={openCards.vacation}
+                style={{
+                  ...label,
+                  width: "100%",
+                  justifyContent: "space-between",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  marginBottom: openCards.vacation ? 8 : 0,
+                }}
+              >
+                <span>🏖️ {t("vacationTitle")}</span>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>
+                  {openCards.vacation ? "▾" : "▸"}
+                </span>
+              </button>
+
+              {openCards.vacation && (
+                <>
+                  <div
+                    className="vacation-summary-grid"
+                    style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}
+                  >
+                    {[
+                      { label: t("vacationUsed"), value: vacationBalance?.usedDays ?? 0 },
+                      { label: t("vacationPlanned"), value: vacationBalance?.plannedDays ?? 0 },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        style={{
+                          padding: "10px 8px",
+                          borderRadius: 12,
+                          background: "#f8fafc",
+                          border: "1px solid #e2e8f0",
+                          textAlign: "center",
+                        }}
+                      >
+                        <div style={{ color: "#64748b", fontSize: 11, fontWeight: 700 }}>
+                          {item.label}
+                        </div>
+                        <div style={{ color: "#1e293b", fontSize: 18, fontWeight: 800, marginTop: 3 }}>
+                          {vacationBalanceLoading
+                            ? "—"
+                            : `${formatVacationDays(item.value, language)} ${language === "cs" ? "dní" : "days"}`}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {vacationBalanceLoading && (
+                    <p style={{ color: "#64748b", textAlign: "center", margin: "8px 0 0", fontSize: 13 }}>
+                      {t("vacationLoading")}
+                    </p>
+                  )}
+                  {vacationBalanceError && (
+                    <p role="alert" style={{ color: "#b91c1c", fontWeight: 650, margin: "8px 0 0", fontSize: 13 }}>
+                      {vacationBalanceError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVacationFeedback(null);
+                      setVacationType("full");
+                      setPage("vacation");
+                    }}
+                    style={{ ...primaryActionButton, width: "100%", marginTop: 10 }}
+                  >
+                    <span aria-hidden="true" style={{ fontSize: 17, lineHeight: 1 }}>＋</span>
+                    {t("vacationRequest")}
+                  </button>
+                  <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-expanded={vacationRequestsModalOpen}
+                      onClick={() => {
+                        setVacationApprovalFeedback("");
+                        setVacationRequestsModalOpen(true);
+                      }}
+                      style={{
+                        ...secondaryActionButton,
+                        width: "100%",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <span>{t("vacationYourRequests")}</span>
+                      <span
+                        style={{
+                          minWidth: 24,
+                          padding: "2px 7px",
+                          borderRadius: 999,
+                          background: "#e2e8f0",
+                          color: "#334155",
+                        }}
+                      >
+                        {vacationRequests.length}
+                      </span>
+                    </button>
+                    {userRole === "superadmin" && (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-expanded={vacationRequestsModalOpen}
+                        onClick={() => {
+                          setVacationApprovalFeedback("");
+                          setVacationRequestsModalOpen(true);
+                        }}
+                        style={{
+                          ...secondaryActionButton,
+                          width: "100%",
+                          justifyContent: "space-between",
+                          color: "#92400e",
+                          background: "#fffbeb",
+                          borderColor: "#fde68a",
+                        }}
+                      >
+                        <span>{t("vacationPendingRequests")}</span>
+                        <span
+                          style={{
+                            minWidth: 24,
+                            padding: "2px 7px",
+                            borderRadius: 999,
+                            background: "#fef3c7",
+                            color: "#92400e",
+                          }}
+                        >
+                          {pendingVacationRequests.length}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {!isBrigadnik && (
+            <div
+              className="dashboard-card"
+              style={{ ...card, minHeight: 0, justifyContent: "flex-start" }}
+            >
+              <button
+                type="button"
+                onClick={() => toggleCard("benefits")}
+                aria-expanded={openCards.benefits}
+                style={{
+                  ...label,
+                  width: "100%",
+                  justifyContent: "space-between",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  marginBottom: openCards.benefits ? 10 : 0,
+                }}
+              >
+                <span>⭐ {language === "cs" ? "Přínosy" : "Benefits"}</span>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>
+                  {openCards.benefits ? "▾" : "▸"}
+                </span>
+              </button>
+
+              {openCards.benefits && (
+                <>
+                  <div
+                    className="dashboard-status-list"
+                    style={{
+                      marginTop: 4,
+                      fontSize: 15,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <div className="dashboard-status-row">
+                      <span>⏳ {language === "cs" ? "Čekající" : "Pending"}</span>
+                      <strong>{approvedBenefits}</strong>
+                    </div>
+                    <div className="dashboard-status-row">
+                      <span>🔄 {language === "cs" ? "Zpracovávány" : "In progress"}</span>
+                      <strong>{pendingBenefits}</strong>
+                    </div>
+                    <div className="dashboard-status-row">
+                      <span>✅ {language === "cs" ? "Schválené" : "Approved"}</span>
+                      <strong>{rejectedBenefits}</strong>
+                    </div>
+                  </div>
+
+                  {benefits.length > 0 && (
+                    <div style={{ marginTop: 10 }}>
+                      <button
+                        type="button"
+                        onClick={() => toggleCard("benefitsDetails")}
+                        aria-expanded={openCards.benefitsDetails}
+                        style={{
+                          ...secondaryActionButton,
+                          width: "100%",
+                          justifyContent: "space-between",
+                          fontSize: 13,
+                        }}
+                      >
+                        <span>
+                          {language === "cs" ? "Detaily přínosů" : "Benefit details"} ({benefits.length})
+                        </span>
+                        <span aria-hidden="true">
+                          {openCards.benefitsDetails ? "▴" : "▾"}
+                        </span>
+                      </button>
+
+                      {openCards.benefitsDetails && (
+                        <div
+                          style={{
+                            display: "grid",
+                            gap: 10,
+                            maxHeight: 260,
+                            overflowY: "auto",
+                            marginTop: 10,
+                          }}
+                        >
+                          {benefits.map((benefit, index) => (
+                            <div
+                              key={`${benefit.datum || "benefit"}-${index}`}
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 4,
+                                padding: 10,
+                                border: "1px solid #e2e8f0",
+                                borderRadius: 12,
+                                background: "#f8fafc",
+                              }}
+                            >
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ color: "#1e293b", fontWeight: 700 }}>
+                                  {benefit.title || "Přínos"}
+                                </div>
+                                {benefit.description && (
+                                  <div
+                                    style={{
+                                      color: "#64748b",
+                                      fontSize: 13,
+                                      marginTop: 3,
+                                      overflowWrap: "anywhere",
+                                    }}
+                                  >
+                                    {benefit.description}
+                                  </div>
+                                )}
+                                {benefit.status && (
+                                  <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>
+                                    {benefit.status}
+                                  </div>
+                                )}
+                              </div>
+                              {benefit.photo && (
+                                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                                  {benefit.photo.split(",").map((rawUrl, idx) => {
+                                    const url = rawUrl.trim();
+                                    if (!url) return null;
+                                    const photoId = getDrivePhotoId(url);
+                                    const photoSrc = photoId
+                                      ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(photoId)}&sz=w400`
+                                      : url;
+                                    return (
+                                      <button
+                                        key={idx}
+                                        type="button"
+                                        onClick={() => setSelectedPhoto(url)}
+                                        aria-label={t("photoTitle")}
+                                        title={t("photoTitle")}
+                                        style={{
+                                          flex: "0 0 auto",
+                                          padding: 0,
+                                          border: "1px solid #cbd5e1",
+                                          borderRadius: 8,
+                                          background: "white",
+                                          overflow: "hidden",
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        <img
+                                          src={photoSrc}
+                                          alt={t("benefitPhotoAlt")}
+                                          loading="lazy"
+                                          style={{
+                                            display: "block",
+                                            width: 50,
+                                            height: 40,
+                                            objectFit: "cover",
+                                          }}
+                                        />
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           )}
 
           {(employee.role === "employee" || !employee.role) && (
-            <div className="dashboard-card" style={card}>
-              <div style={{ ...label, justifyContent: "center" }}>💰 Bonus</div>
-              <div
+            <div
+              className="dashboard-card"
+              style={{ ...card, minHeight: 0, justifyContent: "flex-start" }}
+            >
+              <button
+                type="button"
+                onClick={() => toggleCard("bonus")}
+                aria-expanded={openCards.bonus}
                 style={{
-                  fontSize: 40,
-                  fontWeight: "bold",
-                  color: "#2563eb",
-                  textAlign: "center",
-                }}
-              >
-                {currentBonus.toLocaleString("cs-CZ")} Kč
-              </div>
-
-              <div
-                style={{
-                  marginTop: 10,
-                  color: "#64748b",
-                  fontSize: 13,
-                  textAlign: "center",
-                }}
-              >
-                Po uzávěrce: {finalBonus.toLocaleString("cs-CZ")} Kč
-              </div>
-
-              <div
-                style={{
+                  ...label,
                   width: "100%",
-                  height: 18,
-                  background: "#e5e7eb",
-                  borderRadius: "999px",
-                  overflow: "hidden",
-                  marginTop: 15,
+                  justifyContent: "space-between",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  marginBottom: openCards.bonus ? 10 : 0,
                 }}
               >
-                <div
-                  style={{
-                    width: `${bonusPercent}%`,
-                    height: "100%",
-                    background:
-                      bonusPercent >= 75
-                        ? "#22c55e"
-                        : bonusPercent >= 50
-                          ? "#f59e0b"
-                          : "#ef4444",
-                  }}
-                />
-              </div>
+                <span>💰 {language === "cs" ? "Bonus" : "Bonus"}</span>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>
+                  {openCards.bonus ? "▾" : "▸"}
+                </span>
+              </button>
 
-              <div style={{ marginTop: 10, color: "#334155", textAlign: "center" }}>
-                Aktuální bonus z 2 000 Kč
-              </div>
-
-              <div
-                style={{
-                  color: "#64748b",
-                  marginTop: 6,
-                  fontSize: 13,
-                  textAlign: "center",
-                }}
-              >
-                Uzávěrka za {daysLeft} dní
-              </div>
+              {openCards.bonus && (
+                <>
+                  <div
+                    style={{
+                      fontSize: 36,
+                      fontWeight: "bold",
+                      color: "#2563eb",
+                      textAlign: "center",
+                    }}
+                  >
+                    {currentBonus.toLocaleString("cs-CZ")} Kč
+                  </div>
+                  <div
+                    style={{
+                      marginTop: 8,
+                      color: "#64748b",
+                      fontSize: 13,
+                      textAlign: "center",
+                    }}
+                  >
+                    Po uzávěrce: {finalBonus.toLocaleString("cs-CZ")} Kč
+                  </div>
+                  <div
+                    style={{
+                      width: "100%",
+                      height: 16,
+                      background: "#e5e7eb",
+                      borderRadius: "999px",
+                      overflow: "hidden",
+                      marginTop: 12,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${bonusPercent}%`,
+                        height: "100%",
+                        background:
+                          bonusPercent >= 75
+                            ? "#22c55e"
+                            : bonusPercent >= 50
+                              ? "#f59e0b"
+                              : "#ef4444",
+                      }}
+                    />
+                  </div>
+                  <div style={{ marginTop: 10, color: "#334155", textAlign: "center" }}>
+                    Aktuální bonus z 2 000 Kč
+                  </div>
+                  <div
+                    style={{
+                      color: "#64748b",
+                      marginTop: 6,
+                      fontSize: 13,
+                      textAlign: "center",
+                    }}
+                  >
+                    Uzávěrka za {daysLeft} dní
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -2722,114 +3010,56 @@ export default function App() {
             normalizeRole(employee?.position) !== "brigadnik" &&
             normalizeRole(employee?.role) !== "brigadnik" &&
             normalizeRole(userRole) !== "brigadnik" && (
-          <div className="dashboard-card" style={card}>
-            <div style={{ ...label, justifyContent: "center" }}>🤝 Schůzky</div>
-            <div
-              style={{
-                fontSize: 20,
-                fontWeight: "bold",
-                color: "#f59e0b",
-                marginBottom: 15,
-                textAlign: "center",
-              }}
-            >
-              Domluvit schůzku
-            </div>
-            <button
-              type="button"
-              onClick={() => alert("Musíme to opravit 🫡 .")}
-              style={{ ...primaryActionButton, width: "100%" }}
-            >
-              📅 Požádat o schůzku
-            </button>
-          </div>
-          )}
+              <div
+                className="dashboard-card"
+                style={{ ...card, minHeight: 0, justifyContent: "flex-start" }}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleCard("meetings")}
+                  aria-expanded={openCards.meetings}
+                  style={{
+                    ...label,
+                    width: "100%",
+                    justifyContent: "space-between",
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    marginBottom: openCards.meetings ? 12 : 0,
+                  }}
+                >
+                  <span>🤝 {language === "cs" ? "Schůzky" : "Meetings"}</span>
+                  <span aria-hidden="true" style={{ fontSize: 18 }}>
+                    {openCards.meetings ? "▾" : "▸"}
+                  </span>
+                </button>
 
+                {openCards.meetings && (
+                  <>
+                    <div
+                      style={{
+                        fontSize: 18,
+                        fontWeight: "bold",
+                        color: "#f59e0b",
+                        marginBottom: 12,
+                        textAlign: "center",
+                      }}
+                    >
+                      {language === "cs" ? "Domluvit schůzku" : "Schedule a meeting"}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => alert("Musíme to opravit 🫡 .")}
+                      style={{ ...primaryActionButton, width: "100%" }}
+                    >
+                      📅 {language === "cs" ? "Požádat o schůzku" : "Request a meeting"}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
         </div>
-
-        {currentMonthErrors.length === 0 && (
-          <div
-            style={{
-              background: "#dcfce7",
-              color: "#166534",
-              padding: 20,
-              borderRadius: 16,
-              marginBottom: 20,
-              textAlign: "center",
-              fontWeight: "bold",
-            }}
-          >
-            🏆 {t("noErrorsCongrats")}
-          </div>
-        )}
-
-        {!adminViewSnapshot && showBenefitForm && (
-          <div
-            style={{
-              ...card,
-              marginBottom: 20,
-            }}
-          >
-            <h3>⭐ Nahlášení přínosu</h3>
-
-            <input
-              type="text"
-              placeholder="Co jsi udělal pro sklad?"
-              style={{
-                width: "100%",
-                padding: 12,
-                marginBottom: 12,
-                borderRadius: 8,
-                border: "1px solid #cbd5e1",
-                boxSizing: "border-box",
-              }}
-            />
-
-            <textarea
-              placeholder="Detailní popis..."
-              style={{
-                width: "100%",
-                minHeight: 120,
-                padding: 12,
-                borderRadius: 8,
-                border: "1px solid #c8cfd6",
-                boxSizing: "border-box",
-              }}
-            />
-
-            <div style={{ marginTop: 15 }}>
-              <button
-                type="button"
-                style={{
-                  background: "#26d420",
-                  color: "white",
-                  border: "none",
-                  padding: "10px 16px",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  marginRight: 10,
-                }}
-              >
-                Odeslat
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowBenefitForm(false)}
-                style={{
-                  background: "#94a3b8",
-                  color: "white",
-                  border: "none",
-                  padding: "10px 16px",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                }}
-              >
-                Zrušit
-              </button>
-            </div>
-          </div>
-        )}
 
         <div
           id="error-history"
