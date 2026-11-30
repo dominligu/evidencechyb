@@ -89,10 +89,12 @@ function handleAdminViewEmployee(request, ss) {
   }
 
   const adminUser = getUser(adminPersonalNumber);
-  if (String(adminUser.role || "").trim().toLowerCase() !== "superadmin") {
+  const adminRole = String(adminUser.role || "").trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (adminRole !== "superadmin" && adminRole !== "admin") {
     return jsonResponse({
       success: false,
-      message: "Tuto akci může provést pouze superadmin.",
+      message: "Tuto akci může provést pouze admin nebo superadmin.",
     });
   }
 
@@ -142,6 +144,7 @@ function handleAdminViewEmployee(request, ss) {
         title: benefitsData[i][3],
         description: benefitsData[i][4],
         status: benefitsData[i][5],
+        photo: benefitsData[i][6] || "",
       });
     }
   }
