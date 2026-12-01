@@ -46,3 +46,18 @@ Nárok 25 dní se počítá samostatně pro každý kalendářní rok. Půlden s
 5. Uložte změny a nasaďte novou verzi webové aplikace Apps Script. Změny pouze v repozitáři se do již nasazeného endpointu nepropíší.
 
 Aplikace zmenší fotku před odesláním; Apps Script ji uloží do uvedené složky a do listu `PRINOSY` zapíše její odkaz. Formulář přijímá JPG, PNG a WebP, nejvýše jednu fotku k přínosu.
+
+## Převod listopadových bodů do prosince 2026
+
+1. Přidejte `attendance-december-endpoint.gs` do stejného Apps Script projektu jako hlavní `doPost`.
+2. V `doPost` po parsování požadavku a získání spreadsheetu přidejte:
+
+   ```js
+   if (request.action === "getDecemberAttendance") {
+     return handleDecemberAttendance(request, ss);
+   }
+   ```
+
+3. List `Docházka` musí mít osobní číslo ve sloupci A, jméno ve sloupci B a listopadové body ve sloupci C. Při prvním volání skript nastaví hlavičky D–G, vypočítá zůstatek listopadových bodů do D, převede ho do E, zachová ručně zapsané prosincové body ve F a pro všechny zaměstnance nastaví v G vzorec `=Eřádek+Fřádek`. List `Chyby` musí mít stejné sloupce jako v aplikaci: osobní číslo v A, datum řešení v D a kategorii v E.
+4. Aplikace používá G jako celkový počet bodů pouze v prosinci 2026. Volání ověřuje PIN zaměstnance; při zobrazení zaměstnance administrátorem ověřuje účet administrátora.
+5. Uložte změny a nasaďte novou verzi Apps Script webové aplikace. Nasaďte také aktualizovanou webovou aplikaci. Po prosinci 2026 je možné list `Docházka` smazat nebo obnovit jeho běžnou strukturu.

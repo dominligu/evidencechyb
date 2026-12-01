@@ -582,6 +582,7 @@ export default function App() {
   const [allUsers, setAllUsers] = useState<AdminUser[]>([]);
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
   const [dochazkaBody, setDochazkaBody] = useState(0);
+  const [attendanceError, setAttendanceError] = useState("");
   const [selectedAdminEmployee, setSelectedAdminEmployee] = useState("");
   const [adminViewSnapshot, setAdminViewSnapshot] =
     useState<AdminViewSnapshot | null>(null);
@@ -942,13 +943,71 @@ export default function App() {
   useEffect(() => {
     if (!attendancePersonalNumber) return;
 
-    fetch(`${API_URL}?action=getDochazka&osCislo=${attendancePersonalNumber}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setDochazkaBody(Number(data.body) || 0);
-      })
-      .catch((err) => console.error("Chyba načtení docházky:", err));
-  }, [attendancePersonalNumber]);
+    let active = true;
+
+    async function loadAttendance() {
+      try {
+        if (currentMonthKey === "2026-12") {
+          const request = adminViewSnapshot
+            ? {
+                action: "getDecemberAttendance",
+                adminPersonalNumber: adminViewSnapshot.employee.personalNumber,
+                adminPin: pin,
+                targetPersonalNumber: attendancePersonalNumber,
+              }
+            : {
+                action: "getDecemberAttendance",
+                personalNumber: attendancePersonalNumber,
+                pin,
+              };
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8",
+            },
+            body: JSON.stringify(request),
+          });
+          const data = await response.json();
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Nepodařilo se načíst prosincovou docházku.");
+          }
+          const body = Number(data.body);
+          if (!Number.isFinite(body) || body < 0) {
+            throw new Error("Server vrátil neplatný počet prosincových bodů.");
+          }
+          if (active) {
+            setAttendanceError("");
+            setDochazkaBody(body);
+          }
+          return;
+        }
+
+        const response = await fetch(
+          `${API_URL}?action=getDochazka&osCislo=${encodeURIComponent(attendancePersonalNumber)}`
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error("Nepodařilo se načíst docházku.");
+        }
+        if (active) {
+          setAttendanceError("");
+          setDochazkaBody(Number(data.body) || 0);
+        }
+      } catch (err) {
+        console.error("Chyba načtení docházky:", err);
+        if (active) {
+          setAttendanceError(
+            err instanceof Error ? err.message : "Nepodařilo se načíst docházku."
+          );
+        }
+      }
+    }
+
+    void loadAttendance();
+    return () => {
+      active = false;
+    };
+  }, [adminViewSnapshot, attendancePersonalNumber, currentMonthKey, pin]);
 
   const handleLogin = async () => {
     setLoading(true);
@@ -2586,8 +2645,26 @@ export default function App() {
                       textAlign: "center",
                     }}
                   >
-                    {language === "cs" ? "Body docházky tento měsíc" : "Attendance points this month"}
+                    {currentMonthKey === "2026-12"
+                      ? language === "cs"
+                        ? "Body docházky v prosinci (včetně listopadového převodu)"
+                        : "December attendance points (including November carryover)"
+                      : language === "cs"
+                        ? "Body docházky tento měsíc"
+                        : "Attendance points this month"}
                   </div>
+                  {attendanceError && (
+                    <div
+                        role="alert"
+                        style={{
+                          color: "#b91c1c",
+                          marginTop: 8,
+                          textAlign: "center",
+                        }}
+                    >
+                        {attendanceError}
+                    </div>
+                  )}
                 </>
               )}
             </div>
